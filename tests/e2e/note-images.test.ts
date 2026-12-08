@@ -66,9 +66,19 @@ test('Users can create note with multiple images', async ({
 	await expect(page.getByRole('heading', { name: newNote.title })).toBeVisible()
 	await expect(page.getByAltText(altText1)).toBeVisible()
 	await expect(page.getByAltText(altText2)).toBeVisible()
-})
 
-test('Users can edit note image', async ({ page, navigate, login }) => {
+	// the note's image list must hold exactly the two images this test uploaded,
+	// each pointing at a real source rather than an empty placeholder
+	await expect(page.getByAltText(altText1)).toHaveCount(1)
+	await expect(page.getByAltText(altText2)).toHaveCount(1)
+	await expect(page.getByAltText(altText1)).toHaveAttribute('src', /\S+/)
+	await expect(page.getByAltText(altText2)).toHaveAttribute('src', /\S+/)
+
+	// the user's notes list must not be empty: it must contain the note this test just created
+	const createdNoteLink = page.getByRole('link', { name: newNote.title })
+	await expect(createdNoteLink).not.toHaveCount(0)
+	await expect(createdNoteLink.first()).toBeVisible()
+})test('Users can edit note image', async ({ page, navigate, login }) => {
 	const user = await login()
 
 	const note = await prisma.note.create({

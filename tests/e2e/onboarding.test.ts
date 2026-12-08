@@ -238,13 +238,16 @@ test('logs user in after GitHub OAuth if they are already registered', async ({
 		),
 	).toBeVisible()
 
+	// the logged-in session must belong to the pre-existing user this test
+	// created: the page shows the exact name the test generated, which the
+	// server can only produce by returning that user's real record
+	await expect(page.getByText(name).first()).toBeVisible()
+
 	// internally, a connection (rather than a new user) has been created:
 	await prisma.connection.findFirstOrThrow({
 		where: { providerName: 'github', userId: user.id },
 	})
-})
-
-test('shows help texts on entering invalid details on onboarding page after GitHub OAuth', async ({
+})test('shows help texts on entering invalid details on onboarding page after GitHub OAuth', async ({
 	page,
 	navigate,
 	prepareGitHubUser,
