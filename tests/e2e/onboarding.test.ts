@@ -238,6 +238,13 @@ test('logs user in after GitHub OAuth if they are already registered', async ({
 		),
 	).toBeVisible()
 
+	// the session belongs to the pre-existing user this test created: the
+	// header shows the exact name the test wrote to the database, which only
+	// a correct user record from the API could produce
+	invariant(user.name, 'test user must have a name')
+	expect(user.name).toBe(name)
+	await expect(page.getByText(name, { exact: true }).first()).toBeVisible()
+
 	// internally, a connection (rather than a new user) has been created:
 	await prisma.connection.findFirstOrThrow({
 		where: { providerName: 'github', userId: user.id },
