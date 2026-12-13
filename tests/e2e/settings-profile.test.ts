@@ -13,12 +13,24 @@ test('Users can update their basic info', async ({ page, navigate, login }) => {
 
 	const newUserData = createUser()
 
-	await page.getByRole('textbox', { name: /^name/i }).fill(newUserData.name)
-	await page
-		.getByRole('textbox', { name: /^username/i })
-		.fill(newUserData.username)
+	const nameField = page.getByRole('textbox', { name: /^name/i })
+	const usernameField = page.getByRole('textbox', { name: /^username/i })
 
+	await nameField.fill(newUserData.name)
+	await usernameField.fill(newUserData.username)
+
+	const saved = page.waitForResponse(
+		(response) =>
+			response.request().method() === 'POST' &&
+			response.url().includes('/settings/profile'),
+	)
 	await page.getByRole('button', { name: /^save/i }).click()
+	await saved
+
+	await page.reload()
+
+	await expect(nameField).toHaveValue(newUserData.name)
+	await expect(usernameField).toHaveValue(newUserData.username)
 })
 
 test('Users can update their password', async ({ page, navigate, login }) => {

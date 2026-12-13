@@ -71,10 +71,11 @@ test('Users can create note with multiple images', async ({
 test('Users can edit note image', async ({ page, navigate, login }) => {
 	const user = await login()
 
+	const noteData = createNoteWithImage()
 	const note = await prisma.note.create({
 		select: { id: true },
 		data: {
-			...createNoteWithImage(),
+			...noteData,
 			ownerId: user.id,
 		},
 	})
@@ -83,8 +84,19 @@ test('Users can edit note image', async ({ page, navigate, login }) => {
 		noteId: note.id,
 	})
 
+	// the note page shows the note and owner this test created
+	await expect(
+		page.getByRole('heading', { name: noteData.title }),
+	).toBeVisible()
+	await expect(
+		page.getByRole('heading').filter({ hasText: String(user.name) }).first(),
+	).toBeVisible()
+
 	// edit the image
 	await page.getByRole('link', { name: 'Edit', exact: true }).click()
+	await expect(page.getByLabel('Title', { exact: true })).toHaveValue(
+		noteData.title,
+	)
 	const updatedImage = {
 		altText: 'koala coder',
 		location: 'tests/fixtures/images/kody-notes/koala-coder.png',
@@ -95,6 +107,9 @@ test('Users can edit note image', async ({ page, navigate, login }) => {
 
 	await expect(page).toHaveURL(`/users/${user.username}/notes/${note.id}`)
 	await expect(page.getByAltText(updatedImage.altText)).toBeVisible()
+	await expect(
+		page.getByRole('heading', { name: noteData.title }),
+	).toBeVisible()
 })
 
 test('Users can delete note image', async ({ page, navigate, login }) => {

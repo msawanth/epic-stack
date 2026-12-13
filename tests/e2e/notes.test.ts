@@ -42,19 +42,29 @@ test('Users can edit notes', async ({ page, navigate, login }) => {
 	await expect(
 		page.getByRole('heading', { name: updatedNote.title }),
 	).toBeVisible()
+	// the owner's notes list (read by user.findFirst) must include the edited note
+	await expect(
+		page.getByRole('link', { name: updatedNote.title, exact: true }),
+	).toBeVisible()
 })
 
 test('Users can delete notes', async ({ page, navigate, login }) => {
 	const user = await login()
 
+	const noteData = createNote()
 	const note = await prisma.note.create({
 		select: { id: true },
-		data: { ...createNote(), ownerId: user.id },
+		data: { ...noteData, ownerId: user.id },
 	})
 	await navigate('/users/:username/notes/:noteId', {
 		username: user.username,
 		noteId: note.id,
 	})
+
+	// the note page must show the title this test created, not whatever the API returned
+	await expect(
+		page.getByRole('main').getByRole('heading', { name: noteData.title }),
+	).toBeVisible()
 
 	// find links with href prefix
 	const noteLinks = page
