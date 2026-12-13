@@ -238,6 +238,10 @@ test('logs user in after GitHub OAuth if they are already registered', async ({
 		),
 	).toBeVisible()
 
+	// the logged-in user's menu shows the name this test stored for them,
+	// as read back from the API (not a wrong or substituted value):
+	await expect(page.getByText(name, { exact: true })).toBeVisible()
+
 	// internally, a connection (rather than a new user) has been created:
 	await prisma.connection.findFirstOrThrow({
 		where: { providerName: 'github', userId: user.id },
