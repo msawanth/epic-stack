@@ -71,10 +71,11 @@ test('Users can create note with multiple images', async ({
 test('Users can edit note image', async ({ page, navigate, login }) => {
 	const user = await login()
 
+	const noteData = createNoteWithImage()
 	const note = await prisma.note.create({
 		select: { id: true },
 		data: {
-			...createNoteWithImage(),
+			...noteData,
 			ownerId: user.id,
 		},
 	})
@@ -95,6 +96,18 @@ test('Users can edit note image', async ({ page, navigate, login }) => {
 
 	await expect(page).toHaveURL(`/users/${user.username}/notes/${note.id}`)
 	await expect(page.getByAltText(updatedImage.altText)).toBeVisible()
+	// the seeded note's title must survive the image edit unchanged
+	await expect(
+		page.getByRole('heading', { name: noteData.title }),
+	).toBeVisible()
+	// the old seeded alt text must be replaced, not still served
+	await expect(
+		page.getByAltText(noteData.images.create.altText),
+	).toHaveCount(0)
+	// the seeded content must still be shown after the edit
+	await expect(
+		page.getByText(noteData.content.split('\n')[0]!),
+	).toBeVisible()
 })
 
 test('Users can delete note image', async ({ page, navigate, login }) => {
