@@ -42,6 +42,15 @@ test('Users can edit notes', async ({ page, navigate, login }) => {
 	await expect(
 		page.getByRole('heading', { name: updatedNote.title }),
 	).toBeVisible()
+
+	// the user's notes list must contain the note this test just edited, under its new title
+	await expect(
+		page.getByRole('link', { name: updatedNote.title }),
+	).not.toHaveCount(0)
+
+	// the saved content this test typed must be rendered back from the server
+	const firstContentLine = updatedNote.content.split('\n')[0]!.trim()
+	await expect(page.getByText(firstContentLine)).toBeVisible()
 })
 
 test('Users can delete notes', async ({ page, navigate, login }) => {

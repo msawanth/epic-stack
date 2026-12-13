@@ -18,7 +18,23 @@ test('Users can update their basic info', async ({ page, navigate, login }) => {
 		.getByRole('textbox', { name: /^username/i })
 		.fill(newUserData.username)
 
+	const saved = page.waitForResponse(
+		(response) =>
+			response.request().method() === 'POST' &&
+			response.url().includes('/settings/profile'),
+	)
 	await page.getByRole('button', { name: /^save/i }).click()
+	const saveResponse = await saved
+	expect(saveResponse.status()).toBeLessThan(400)
+
+	await page.reload()
+
+	await expect(page.getByRole('textbox', { name: /^name/i })).toHaveValue(
+		newUserData.name,
+	)
+	await expect(
+		page.getByRole('textbox', { name: /^username/i }),
+	).toHaveValue(newUserData.username)
 })
 
 test('Users can update their password', async ({ page, navigate, login }) => {
